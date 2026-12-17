@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$repository = "FatihMakes/Mark-LVIII"
+$repository = "techxboss/astira"
 $asset = "Astira-windows-x64.zip"
 $release = "https://github.com/$repository/releases/latest/download"
 $temp = Join-Path $env:TEMP ("astira-setup-" + [guid]::NewGuid().ToString("N"))

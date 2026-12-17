@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPOSITORY="FatihMakes/Mark-LVIII"
+REPOSITORY="techxboss/astira"
 RELEASE="https://github.com/${REPOSITORY}/releases/latest/download"
 ASSET="Astira-linux-x64.tar.gz"
 for command in curl tar sha256sum; do

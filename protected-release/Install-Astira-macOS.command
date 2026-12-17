@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-REPOSITORY="FatihMakes/Mark-LVIII"
+REPOSITORY="techxboss/astira"
 RELEASE="https://github.com/${REPOSITORY}/releases/latest/download"
 ARCH="$(uname -m)"
 case "$ARCH" in

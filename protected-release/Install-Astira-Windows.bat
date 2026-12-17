@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "REPOSITORY=FatihMakes/Mark-LVIII"
+set "REPOSITORY=techxboss/astira"
 set "RELEASE=https://github.com/%REPOSITORY%/releases/latest/download"
 set "ASTIRA_BOOTSTRAP_SCRIPT=%TEMP%\astira-setup-%RANDOM%-%RANDOM%.ps1"
 set "ASTIRA_BOOTSTRAP_SUMS=%TEMP%\astira-setup-%RANDOM%-%RANDOM%.txt"

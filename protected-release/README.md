@@ -13,7 +13,7 @@ Linux x64, macOS Intel, and Apple Silicon packages. Push a version tag such as
 GitHub Release containing the packages and installer scripts. The Windows
 `.bat` downloads and verifies its companion PowerShell installer, then that
 installer downloads the application package. Installer scripts default to
-`FatihMakes/Mark-LVIII`; update the repository value if the release repository
+`techxboss/astira`; update the repository value if the release repository
 is renamed or moved.
 
 The build workflow installs Chromium and Firefox and includes their browser
