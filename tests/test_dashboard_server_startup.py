@@ -1,8 +1,9 @@
 import asyncio
+import sys
 import unittest
 from unittest import mock
 
-from dashboard.server import DashboardServer
+from dashboard.server import DashboardServer, _make_uvicorn_config
 
 
 class DashboardServerStartupTests(unittest.TestCase):
@@ -21,6 +22,15 @@ class DashboardServerStartupTests(unittest.TestCase):
 
         self.assertNotEqual(key, "OLDKEY00")
         self.assertEqual(set(dashboard._pending_keys), {key})
+
+    def test_uvicorn_config_does_not_require_console_streams(self) -> None:
+        async def app(scope, receive, send):
+            return None
+
+        with mock.patch.object(sys, "stdout", None), mock.patch.object(sys, "stderr", None):
+            config = _make_uvicorn_config(app, host="127.0.0.1", port=0)
+
+        self.assertIsNone(config.log_config)
 
     def test_preflight_error_is_reported_instead_of_lost(self) -> None:
         messages = []

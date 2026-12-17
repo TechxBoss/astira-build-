@@ -57,6 +57,14 @@ SECURE_PORT = 8001      # HTTPS, the dashboard itself
 MAX_UPLOAD_MB = 500
 
 
+def _make_uvicorn_config(app, *, host: str, port: int, **options):
+    # The windowed executable has no console streams for Uvicorn's default formatter.
+    return uvicorn.Config(
+        app, host=host, port=port, log_level="warning",
+        log_config=None, **options,
+    )
+
+
 def _make_uploads_dir() -> Path:
     """Return (and create) the cross-platform uploads folder."""
     for candidate in [
@@ -1227,8 +1235,7 @@ class DashboardServer:
                 f"https://{self._ip}:{SECURE_PORT}/{path}{query}",
                 status_code=307)
 
-        cfg = uvicorn.Config(bounce, host="0.0.0.0", port=PORT,
-                             log_level="warning")
+        cfg = _make_uvicorn_config(bounce, host="0.0.0.0", port=PORT)
         print(f"[Dashboard] Type by hand:  {self._ip}:{PORT}  "
               f"(sends you to the secure page)")
         await uvicorn.Server(cfg).serve()
@@ -1319,9 +1326,9 @@ class DashboardServer:
                   'config/api_keys.json (your phone will ask you to trust the '
                   'certificate once).')
 
-        cfg = uvicorn.Config(
+        cfg = _make_uvicorn_config(
             self.app, host="0.0.0.0",
-            port=SECURE_PORT if use_ssl else PORT, log_level="warning",
+            port=SECURE_PORT if use_ssl else PORT,
             **({"ssl_keyfile": str(ssl_key), "ssl_certfile": str(ssl_cert)}
                if use_ssl else {}),
         )
