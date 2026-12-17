@@ -39,6 +39,7 @@ for package in (
     "memory",
     "plugins",
     "providers",
+    "uvicorn",
 ):
     hiddenimports.extend(collect_submodules(package))
 hiddenimports = sorted(set(hiddenimports))

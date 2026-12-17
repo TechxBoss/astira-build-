@@ -17,6 +17,7 @@ class CurrentTimeActionTests(unittest.TestCase):
         self.assertGreaterEqual(reported.timestamp(), before - 1)
         self.assertLessEqual(reported.timestamp(), after + 1)
         self.assertIn("Read from the computer clock now:", result)
+        self.assertRegex(result, r"\bat \d{2}:\d{2}:\d{2} (?:AM|PM) \(")
 
     def test_tool_is_available_without_arguments(self) -> None:
         self.assertEqual(TOOL["name"], "get_current_time")

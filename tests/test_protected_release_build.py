@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import tempfile
 import unittest
@@ -69,6 +70,21 @@ class BrowserRuntimeCopyTests(unittest.TestCase):
 
             copied = executable_dir / "playwright-browsers" / "browser.txt"
             self.assertEqual(copied.read_text(encoding="utf-8"), "browser")
+
+
+class FrozenDashboardImportsTests(unittest.TestCase):
+    def test_pyinstaller_collects_uvicorn_submodules(self) -> None:
+        spec_path = BUILD_SCRIPT.parent / "Astira.spec"
+        tree = ast.parse(spec_path.read_text(encoding="utf-8"))
+        package_loop = next(
+            node for node in tree.body
+            if isinstance(node, ast.For)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "package"
+        )
+        packages = [item.value for item in package_loop.iter.elts]
+
+        self.assertIn("uvicorn", packages)
 
 
 if __name__ == "__main__":

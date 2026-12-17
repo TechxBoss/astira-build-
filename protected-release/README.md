@@ -40,6 +40,10 @@ to this repository.
 - Linux: download `Install-Astira-Linux.sh` and run it with
   `bash Install-Astira-Linux.sh`.
 
+The Windows installer displays download and extraction progress. After checking
+the package checksum, it extracts directly into the install folder to avoid an
+extra full-package copy and preserve the existing user configuration.
+
 Installers work in the current user's account and do not request administrator
 access. Operating-system permissions (microphone, camera, accessibility) are
 requested by the OS when the corresponding feature is used. Linux native

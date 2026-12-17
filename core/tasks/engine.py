@@ -303,8 +303,10 @@ class TaskEngine:
                  f"same assistant the user talks to, doing a longer piece of work while the "
                  f"conversation carries on. The user will read or hear the result when you finish.",
                  "", f"[YOUR ROLE: {profile.title}]", profile.instructions.strip(), _WORKER_RULES,
-                 f"[NOW] {(ctx.get('now') or datetime.now()).strftime('%A %d %B %Y, %H:%M')} "
-                 f"(the user's local time)"]
+                 f"[NOW] {(ctx.get('now') or datetime.now()).strftime('%A %d %B %Y, %I:%M %p')} "
+                 "(the user's local time)",
+                 "[TIME FORMAT] Report clock times in 12-hour format with AM/PM unless the user "
+                 "explicitly asks for 24-hour time."]
         if ctx.get("user_name"):
             lines.append(f"[USER] Call the user {ctx['user_name']}.")
         if ctx.get("language"):

@@ -944,7 +944,7 @@ def build_system_prompt(decls: list) -> str:
             "ADDRESS: Address the user with the ordinary respectful form for a superior in the "
             "language you are writing in.")
     parts = [f"[CURRENT DATE & TIME]\nRight now it is: "
-             f"{user_now().strftime('%A, %B %d, %Y — %H:%M')} (the user's local time — use it "
+             f"{user_now().strftime('%A, %B %d, %Y — %I:%M %p')} (the user's local time — use it "
              f"for every reminder and schedule)\n",
              f"[IDENTITY]\nYour name is {name}. Always refer to yourself as {name}.\n{addr}\n"]
     mem = format_memory_for_prompt(load_memory())
