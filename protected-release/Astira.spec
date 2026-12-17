@@ -5,7 +5,7 @@ import sys
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
-ROOT = Path(SPECPATH).parent.parent
+ROOT = Path(SPECPATH).parent
 manifest = Path(os.environ["ASTIRA_ACTION_MANIFEST"])
 
 datas = []
