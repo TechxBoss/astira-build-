@@ -25,8 +25,6 @@ jobs:
             platform: macos-x64
           - runner: macos-15
             platform: macos-arm64
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/astira-playwright-browsers
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,10 +37,14 @@ jobs:
       - name: Install application and build dependencies
         run: python -m pip install -r requirements.txt -r protected-release/requirements-build.txt
       - name: Install browser runtimes
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/astira-playwright-browsers
         run: python -m playwright install chromium firefox
       - name: Validate package inputs
         run: python protected-release/build.py --check
       - name: Build distributable
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/astira-playwright-browsers
         run: python protected-release/build.py
       - uses: actions/upload-artifact@v4
         with:
