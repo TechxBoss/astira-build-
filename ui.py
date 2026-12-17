@@ -24,7 +24,9 @@ import psutil
 os.environ.setdefault("QT_LOGGING_RULES", "qt.multimedia.*=false")
 
 from PyQt6.QtWidgets import QApplication
+from PyQt6.QtGui import QIcon
 
+from core.paths import resource
 from gui import hud as _gui_hud
 from gui import metrics as _gui_metrics
 from gui import overlays as _gui_overlays
@@ -102,7 +104,10 @@ class JarvisUI:
         _apply_ui_scale()
         self._app = QApplication.instance() or QApplication(sys.argv)
         self._app.setStyle("Fusion")
+        window_icon = QIcon(str(resource("config", "jarvis.ico")))
+        self._app.setWindowIcon(window_icon)
         self._win = MainWindow(face_path)
+        self._win.setWindowIcon(window_icon)
         self.root = _RootShim(self._app)
         self._win.show()
 

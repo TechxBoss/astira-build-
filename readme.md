@@ -629,7 +629,7 @@ door stayed:
   not six through a single round of SHA-256. That was an offline search
   measured in seconds on a GPU once one encrypted command had been captured;
   it is now about a hundred thousand times more expensive per guess, for 80 ms
-  paid once at pairing time.
+  paid once at pairing time. **NEW KEY invalidates the previous unpaired key.**
 * `/login` is **rate limited** — six wrong keys and the address waits five
   minutes. There was no limit at all before.
 * **Tokens expire.** One issued once used to work until the process ended.
@@ -656,11 +656,15 @@ creates for itself. Measured on the machine where it went wrong: `pythonw.exe`
 was blocked on the Private profile, `python.exe` only on Public, and the network
 was Private. That is the entire difference between the two launch methods.
 
-Both interpreters are allowed now, any block rule against either is found and
-removed under one prompt that says what it is for, and the result is **checked
-afterwards** rather than assumed. When the prompt is declined, the QR panel says
-so on screen — the person scanning the code is looking at the HUD, not at a
-terminal.
+The firewall helper targets the executable that is actually running: both
+`python.exe` and `pythonw.exe` for source runs, or `Astira.exe` in the protected
+Windows release. A matching block rule overrides allow rules; when one is
+detected, the QR panel identifies it. On a trusted home network, set the Wi-Fi
+profile to **Private**; do not do this on public or guest Wi-Fi.
+
+The app now waits until the dashboard listener is ready before showing a QR
+code. If startup fails, the activity log reports the error instead of offering
+a code that cannot connect.
 
 ### ⚡ Nothing heavy is loaded for a feature you did not use
 

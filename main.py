@@ -1223,6 +1223,13 @@ class JarvisLive:
                 "Run: pip install fastapi \"uvicorn[standard]\" cryptography"
             )
             return None
+        if not self._dashboard._server_ready:
+            reason = self._dashboard._startup_error
+            self.ui.write_log(
+                f"ERR: {reason}" if reason else
+                "SYS: Phone dashboard is still starting. Try Remote Control again in a moment."
+            )
+            return None
         # The firewall is fixed HERE, not at startup: this is the moment the
         # user asked for the phone dashboard, so a Windows admin prompt now has
         # an obvious reason. Once per run, and a no-op when nothing is blocked.
@@ -1410,12 +1417,14 @@ class JarvisLive:
         mem_str    = format_memory_for_prompt(memory)
         sys_prompt = _load_system_prompt()
 
-        now      = datetime.now()
-        time_str = now.strftime("%A, %B %d, %Y — %I:%M %p")
+        now = datetime.now().astimezone()
+        time_str = now.strftime("%A, %B %d, %Y — %I:%M %p %Z")
         time_ctx = (
-            f"[CURRENT DATE & TIME]\n"
-            f"Right now it is: {time_str}\n"
-            f"Use this to calculate exact times for reminders.\n\n"
+            f"[SESSION START DATE & TIME]\n"
+            f"The session connected at: {time_str}.\n"
+            f"This is only a startup snapshot and becomes stale. Call get_current_time "
+            f"for the live local time before answering current-time/date questions or "
+            f"calculating relative reminder and schedule times.\n\n"
         )
 
         # Identity injection — overrides any hardcoded name in prompt.txt
@@ -2764,6 +2773,7 @@ class JarvisLive:
             from dashboard.server import DashboardServer
             self._dashboard = DashboardServer()
             self._dashboard.set_connect_callback(self._on_phone_connected)
+            self._dashboard.set_status_callback(self.ui.write_log)
             self._keep_task(asyncio.create_task(self._dashboard.serve()))
             # Runs for the whole lifetime, not just inside an active session
             self._keep_task(asyncio.create_task(self._process_dashboard_commands()))

@@ -740,6 +740,9 @@ class DashboardServer:
         # Set by serve() when the port could not be taken, so the UI can say
         # why the QR code leads nowhere instead of showing it regardless.
         self._bind_error: str = ""
+        self._server_ready = False
+        self._startup_error = ""
+        self._status_callback = None
         self._login_html                  = _read("login.html")
         self._app_html                    = _read("app.html")
         self.app                          = self._build_app()
@@ -747,10 +750,8 @@ class DashboardServer:
     # ── one-time key management ───────────────────────────────────────────
 
     def new_key(self, expiry_secs: int = 600) -> str:
-        now = time.time()
-        self._pending_keys = {k: v for k, v in self._pending_keys.items() if v > now}
         key = ''.join(secrets.choice(_KEY_CHARS) for _ in range(8))
-        self._pending_keys[key] = now + expiry_secs
+        self._pending_keys = {key: time.time() + expiry_secs}
         return key
 
     @staticmethod
@@ -829,6 +830,13 @@ class DashboardServer:
 
     def set_connect_callback(self, fn) -> None:
         self._connect_callback = fn
+
+    def set_status_callback(self, fn) -> None:
+        self._status_callback = fn
+
+    def _report_status(self, message: str) -> None:
+        if self._status_callback is not None:
+            self._status_callback(message)
 
     # ── broadcast ────────────────────────────────────────────────────────
 
@@ -1225,10 +1233,47 @@ class DashboardServer:
               f"(sends you to the secure page)")
         await uvicorn.Server(cfg).serve()
 
+    async def _serve_uvicorn(self, cfg) -> None:
+        started = False
+        try:
+            server = uvicorn.Server(cfg)
+            serving = asyncio.create_task(server.serve())
+            while not server.started and not serving.done():
+                await asyncio.sleep(0.05)
+            if not server.started:
+                await serving
+                raise RuntimeError("Uvicorn exited before the dashboard was ready.")
+
+            started = True
+            self._server_ready = True
+            self._startup_error = ""
+            self._report_status(f"SYS: Phone dashboard ready at {self.get_url()}.")
+            await serving
+        except Exception as exc:
+            self._server_ready = False
+            state = "stopped unexpectedly" if started else "failed to start"
+            self._startup_error = f"Phone dashboard {state}: {exc}"
+            self._report_status(f"ERR: {self._startup_error}")
+        finally:
+            self._server_ready = False
+
     async def serve(self) -> None:
+        self._server_ready = False
+        self._startup_error = ""
+        try:
+            await self._serve()
+        except Exception as exc:
+            self._server_ready = False
+            self._startup_error = f"Phone dashboard failed: {exc}"
+            self._report_status(f"ERR: {self._startup_error}")
+
+    async def _serve(self) -> None:
         if not _DEPS_OK:
-            print("[Dashboard] fastapi/uvicorn not installed — dashboard disabled.")
-            print("[Dashboard] Run:  pip install fastapi 'uvicorn[standard]' cryptography")
+            self._startup_error = (
+                "Dashboard dependencies are missing; this release cannot start "
+                "the phone dashboard."
+            )
+            self._report_status(f"ERR: {self._startup_error}")
             return
 
         # Startup only CHECKS — see report_network_access for why it never
@@ -1305,10 +1350,12 @@ class DashboardServer:
                 f"another copy of JARVIS is probably running. Close it and "
                 f"restart, or the phone dashboard will stay unreachable "
                 f"({exc.__class__.__name__})")
+            self._startup_error = self._bind_error
+            self._report_status(f"ERR: Phone dashboard failed to start: {self._bind_error}")
             print(f"[Dashboard] {self._bind_error}")
             return
         _probe.close()
 
         print(f"[Dashboard] {self.get_url()}")
         print("[Dashboard] Press 'Remote Control' in JARVIS UI to get the QR code.")
-        await uvicorn.Server(cfg).serve()
+        await self._serve_uvicorn(cfg)
