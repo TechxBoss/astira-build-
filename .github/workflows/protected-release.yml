@@ -1,0 +1,76 @@
+name: Protected Astira builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: windows-x64
+          - runner: ubuntu-22.04
+            platform: linux-x64
+          - runner: macos-15-intel
+            platform: macos-x64
+          - runner: macos-15
+            platform: macos-arm64
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/astira-playwright-browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            protected-release/requirements-build.txt
+      - name: Install application and build dependencies
+        run: python -m pip install -r requirements.txt -r protected-release/requirements-build.txt
+      - name: Install browser runtimes
+        run: python -m playwright install chromium firefox
+      - name: Validate package inputs
+        run: python protected-release/build.py --check
+      - name: Build distributable
+        run: python protected-release/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astira-${{ matrix.platform }}
+          path: protected-release/dist/Astira-${{ matrix.platform }}.*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: astira-*
+          path: release-assets
+          merge-multiple: true
+      - name: Create checksums and publish assets
+        env:
+          GH_TOKEN: ${{ secrets.ASTIRA_RELEASE_TOKEN || github.token }}
+          ASTIRA_RELEASE_REPOSITORY: ${{ vars.ASTIRA_RELEASE_REPOSITORY || github.repository }}
+        run: |
+          cd release-assets
+          cp ../protected-release/Install-Astira-* .
+          sha256sum Astira-* Install-Astira-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" Astira-* Install-Astira-* SHA256SUMS \
+            --repo "$ASTIRA_RELEASE_REPOSITORY" \
+            --title "Astira $GITHUB_REF_NAME" \
+            --notes "Per-platform protected builds. Python and dependencies are bundled."
