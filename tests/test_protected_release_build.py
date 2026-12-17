@@ -41,5 +41,35 @@ class PlaywrightBrowserBuildTests(unittest.TestCase):
         run.assert_not_called()
 
 
+class BrowserRuntimeCopyTests(unittest.TestCase):
+    def test_copies_browsers_beside_executable_on_windows(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "browser-cache"
+            source.mkdir()
+            (source / "browser.txt").write_text("browser", encoding="utf-8")
+            dist = root / "dist"
+            (dist / "Astira").mkdir(parents=True)
+
+            build._copy_browser_runtime(dist, source, "windows-x64")
+
+            copied = dist / "Astira" / "playwright-browsers" / "browser.txt"
+            self.assertEqual(copied.read_text(encoding="utf-8"), "browser")
+
+    def test_copies_browsers_into_macos_executable_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "browser-cache"
+            source.mkdir()
+            (source / "browser.txt").write_text("browser", encoding="utf-8")
+            executable_dir = root / "dist" / "Astira.app" / "Contents" / "MacOS"
+            executable_dir.mkdir(parents=True)
+
+            build._copy_browser_runtime(root / "dist", source, "macos-arm64")
+
+            copied = executable_dir / "playwright-browsers" / "browser.txt"
+            self.assertEqual(copied.read_text(encoding="utf-8"), "browser")
+
+
 if __name__ == "__main__":
     unittest.main()

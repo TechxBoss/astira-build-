@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -105,6 +106,16 @@ def _archive_directory(source: Path, destination: Path, archive_root: str) -> No
                 archive.write(path, f"{archive_root}/{relative}")
 
 
+def _copy_browser_runtime(dist_dir: Path, browser_cache: Path, tag: str) -> None:
+    if tag.startswith("macos-"):
+        destination = dist_dir / "Astira.app" / "Contents" / "MacOS" / "playwright-browsers"
+    else:
+        destination = dist_dir / "Astira" / "playwright-browsers"
+    if not browser_cache.is_dir():
+        raise FileNotFoundError(f"Playwright browser cache is missing: {browser_cache}")
+    shutil.copytree(browser_cache, destination)
+
+
 def _write_artifact(dist_dir: Path, output_dir: Path, tag: str) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     if tag.startswith("macos-"):
@@ -163,6 +174,9 @@ def main() -> int:
                 str(RELEASE_DIR / "Astira.spec"),
             ],
             cwd=ROOT, env=env, check=True,
+        )
+        _copy_browser_runtime(
+            dist_dir, Path(env["PLAYWRIGHT_BROWSERS_PATH"]), tag
         )
         artifact = _write_artifact(dist_dir, output_dir, tag)
 

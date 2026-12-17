@@ -29,10 +29,6 @@ datas.append((str(manifest), "."))
 datas.append((str(ROOT / "LICENSE"), "licenses"))
 datas.extend(collect_data_files("playwright"))
 
-browser_cache = os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
-if browser_cache and Path(browser_cache).is_dir():
-    datas.append((browser_cache, "playwright-browsers"))
-
 hiddenimports = []
 for package in (
     "actions",

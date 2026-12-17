@@ -49,7 +49,7 @@ from pathlib import Path
 from core.paths import app_dir, is_compiled, resource
 
 if is_compiled():
-    _bundled_browsers = resource("playwright-browsers")
+    _bundled_browsers = app_dir() / "playwright-browsers"
     if _bundled_browsers.is_dir():
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(_bundled_browsers)
 
