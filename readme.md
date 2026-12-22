@@ -1,7 +1,5 @@
 # ⚙️ ASTIRA
-### The Ultimate Cross-Platform Personal AI Assistant — By FatihMakes
-
-> 📺 **[Watch the full setup video on YouTube](https://www.youtube.com/@FatihMakes)**
+### The Ultimate Cross-Platform Personal AI Assistant
 
 A real-time voice AI that can hear, see, speak, and control your computer — on any OS. Supports Windows, macOS, and Linux. Built on the Gemini Live API for native audio streaming, delivering zero subscriptions and total digital autonomy.
 
@@ -30,10 +28,6 @@ It **has a new face**. The HUD is one living screen: numbered panels wired to a 
 **Arc Core** centrepiece, a dock of round buttons, one pop-up at a time, and an
 **Appearance** panel where the colour, background, motion, glow and every panel
 are yours to change, live.
-
-And it **runs the [Academy](https://whop.com/fatihmakes/products/fatihmakes-academy/)'s
-plugins unchanged** — the same file that runs in Torvis loads here, including **Face Lock**, which keeps the computer locked until it has
-seen you, with your own **PIN** as the way back in.
 
 **Nothing heavy is added.** Three small packages for the Academy plugins (`sgp4`,
 `babel`, `av`); the face and hand models the camera plugins need ship in `models/`.
@@ -129,12 +123,6 @@ Core; a choice you already made is kept.
 
 ### 🧩 Academy plugins run here unchanged
 
-> 🎓 **The plugins are not in this repository.** WhatsApp, Telegram, Gmail and
-> Calendar control, the screen agent, Face Lock, Gesture Control, Holo Desk, Planet
-> Watch and the rest are given to members of the
-> **[FatihMakes Academy](https://whop.com/fatihmakes/products/fatihmakes-academy/)**.
-> Drop their files into `plugins/` and they run as they are.
-
 A plugin is written once and given to Academy members; the same file now loads in
 JARVIS. Instead of rewriting the plugins, JARVIS offers the modules they use —
 paths, sentences by key (`locales/`), cameras, input lock, a secret store, the
@@ -186,7 +174,6 @@ you.
 | 🛰️ Living HUD | Numbered panels wired to the centre, a dock of round buttons, one pop-up at a time fitted to the window |
 | 🌀 Arc Core | A new centrepiece — bearing scale, turning rings, CPU and memory arcs, radar sweep, a voice line that follows the real audio |
 | 🎨 Appearance Panel | Centre, colour, background, motion, glow, glass, parallax, scanlines and which panels show — applied live |
-| 🧩 Academy Plugins, Unchanged | The plugin file that runs in Torvis loads here as it is — plugins come with the [FatihMakes Academy](https://whop.com/fatihmakes/products/fatihmakes-academy/) |
 | 🔒 Face Lock & PIN | A plugin can lock the computer until it has seen you; your own PIN, kept only as a hash, unlocks it another way |
 | 🌦️ Real Weather | Numbers from MET Norway for any place, instead of a search page |
 | 🧵 Background Tasks | Long work runs beside the conversation — checkpointed every step, resumed after a restart, stopped, finished early or re-steered by voice |
@@ -923,15 +910,6 @@ It is held in memory only, deliberately: writing it to disk would make a fresh l
 
 ---
 
-## ⚡ Quick Start
-
-```bash
-git clone https://github.com/FatihMakes/Mark-LVIII.git Astira
-cd Astira
-python setup.py        # installs deps for YOUR OS + the browser automation engine
-python main.py
-```
-
 `setup.py` only ever installs what your operating system needs — the Windows-only libraries are skipped automatically on macOS and Linux, and vice-versa. It also checks your Python version up front, so a wrong interpreter fails with a sentence instead of a wall of pip output. Prefer to do it by hand? `pip install -r requirements.txt` works too.
 
 > ⚠️ **Installation Note:** If you hit a `ModuleNotFoundError` for an OS-specific package, install it with `pip install <module_name>`. The optional **wake word** engine is *not* installed here — grab it in one click from **⚙ → WAKE WORD** inside the app.
@@ -1009,7 +987,6 @@ Astira/
 │                             #   The plugins themselves — WhatsApp, Telegram, Gmail,
 │                             #   Calendar, Screen agent, Face Lock, Gesture Control,
 │                             #   Holo Desk, Planet Watch and more — are not in this
-│                             #   repository: they are given to FatihMakes Academy
 │                             #   members (link in "Academy plugins" above). Drop
 │                             #   their files in here and they run unchanged.
 ├── actions/                  # Bundled skills — each self-describes via a TOOL dict + handler
@@ -1142,8 +1119,3 @@ Licensed under **[Creative Commons BY-NC 4.0](https://creativecommons.org/licens
 
 Engineered by a developer building a real-world JARVIS-style assistant.
 ⭐ **Star the repository to support the journey to Mark 100.**
-
-| Platform | Link |
-| --- | --- |
-| YouTube | [@FatihMakes](https://www.youtube.com/@FatihMakes) |
-| Instagram | [@fatihmakes](https://www.instagram.com/fatihmakes) |
